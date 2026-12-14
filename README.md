@@ -4,7 +4,7 @@ Follow a packet from a Linux network namespace to a Kubernetes Service. Each exe
 
 ## Start here
 
-On a Linux VM with Bash, util-linux and iproute2, read the [namespace exercise](01-linux-networking/namespaces/) and run this from the repository root.
+Read the [Linux lab setup](01-linux-networking/) and run the first exercise from the repository root.
 
 ```bash
 sudo bash 01-linux-networking/namespaces/lab.sh
@@ -15,9 +15,9 @@ sudo bash 01-linux-networking/namespaces/lab.sh
 | Module | Exercise | Status |
 |---|---|---|
 | 01 | [Network namespaces](01-linux-networking/namespaces/) | Script available |
-| 01 | [Virtual Ethernet](01-linux-networking/veth/) | Planned |
-| 01 | [Linux bridges](01-linux-networking/bridges/) | Planned |
-| 01 | [Routing](01-linux-networking/routing/) | Planned |
+| 01 | [Virtual Ethernet](01-linux-networking/veth/) | Script available |
+| 01 | [Linux bridges](01-linux-networking/bridges/) | Script available |
+| 01 | [Routing](01-linux-networking/routing/) | Script available |
 | 02 | [Container Network Interface](02-container-networking/cni/) | Planned |
 | 02 | [Pod networking](02-container-networking/pod-networking/) | Planned |
 | 03 | [iptables](03-kube-proxy/iptables/) | Planned |

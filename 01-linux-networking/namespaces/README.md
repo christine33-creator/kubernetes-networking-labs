@@ -1,23 +1,66 @@
-# Network namespaces
+# 01.1 · Whose loopback is it?
 
-Which interfaces does a new namespace inherit?
-
-## One host, two network stacks
+Can B see an address added to A even though both have an interface named lo?
 
 ```text
-Linux VM
-├── original network namespace    lo + VM interfaces
-└── temporary network namespace   lo only (down → up)
+VM network stack
+  ├─ A   lo  127.0.0.1 + 192.0.2.7
+  └─ B   lo  127.0.0.1
 ```
 
-On a Linux VM with Bash, iproute2 and util-linux, inspect the script and run `sudo bash lab.sh` from this directory. Record `uname -r` and `ip -V` for comparison.
+Follow the [VM setup](../README.md). From the repository root run the whole lab with
 
-The script prints the original interfaces, starts a shell in a fresh network namespace and checks that only loopback exists. Watch for the UP flag after the link changes. Loopback can show UNKNOWN as its operational state even when enabled.
+```bash
+sudo bash 01-linux-networking/namespaces/lab.sh
+```
 
-A normal Pod also has a network namespace shared by its containers. A networking plugin typically adds connectivity beyond loopback. What would you need to add to reach a second namespace?
+For the walkthrough, start the [interactive shell](../README.md#work-through-individual-commands) first. Predict each result before running the block.
 
-## Cleanup and troubleshooting
+## 1. Compare the VM with a fresh network stack
 
-The temporary namespace disappears when its final process exits. The original interfaces stay unchanged. If unshare reports “Operation not permitted”, use a Linux VM where root can create network namespaces. Restricted containers often disallow this operation.
+```bash
+ip -br link
+new_ns "$a"
+ip -n "$a" -br link
+[[ $(ip -n "$a" -o link show | wc -l) -eq 1 ]]
+```
 
-Next experiment: [connect two namespaces](../veth/).
+A starts with only lo, usually DOWN. The VM can have several other interfaces.
+
+## 2. Enable loopback and add a local address
+
+```bash
+ip -n "$a" link set lo up
+ip -n "$a" addr add 192.0.2.7/32 dev lo
+ip -n "$a" -br addr
+probe "$a" 192.0.2.7
+```
+
+Look for 192.0.2.7/32 and two replies. The destination is local, so no Ethernet frame leaves A.
+
+## 3. Check a second namespace for the same address
+
+```bash
+new_ns "$b"
+ip -n "$b" link set lo up
+ip -n "$b" -br addr
+other=$(ip -n "$b" -4 addr show)
+[[ $other != *192.0.2.7* ]]
+echo "PASS: the address belongs only to A among these two namespaces"
+```
+
+B has its own loopback address. The extra /32 is absent. A loopback state of UNKNOWN is normal when the UP flag is set.
+
+## Troubleshooting
+
+If the local ping fails, inspect `ip -n "$a" addr show lo` for UP and the /32.
+
+## Kubernetes connection
+
+Containers in a typical Pod share a network namespace. They can reach each other over localhost and compete for the same listening port. Separate Pods normally have separate loopback devices.
+
+## Try it and clean up
+
+Add the same /32 to B. Why can each namespace own it independently?
+
+Type `exit` in the interactive shell to release the namespaces. The script cleans up automatically. Verify with `sudo ip netns list`.
