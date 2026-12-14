@@ -9,40 +9,30 @@ How does a packet leave one isolated network stack and reach another? Build the 
 | [3 · Bridges](bridges/) | A learned MAC address on a switch port |
 | [4 · Routing](routing/) | A successful route lookup followed by a failed ping |
 
-## Prepare a disposable Linux VM
+## Start here
 
-Use a recent Ubuntu or Debian VM with root access and kernel support for network namespaces, veth and bridges. Run from the repository root. Review [common.sh](common.sh) and each lab before running as root.
+Each folder contains **one exercise**. Read its README.md for the manual steps or run its lab.sh to see the same steps executed automatically. The scripts share common.sh, which defines shortcuts and cleanup. Only load it by hand during a manual lab.
+
+Use a disposable Linux VM. From your regular terminal, enter the module folder and check the environment. Adjust the path if you cloned elsewhere.
+
+```bash
+cd ~/kubernetes-networking-labs/01-linux-networking
+uname -r
+ip -V
+ip -br link
+```
+
+These last three commands only display information. Read [what each word and flag means](COMMANDS.md). If the kernel release mentions Microsoft, you may be using WSL. A full Ubuntu VM is the simplest fallback if namespace or bridge operations fail.
+
+On Ubuntu or Debian, install the required tools if missing. Record the existing namespace names before the lab. An empty list is fine.
 
 ```bash
 sudo apt-get update
 sudo apt-get install iproute2 iputils-ping procps gawk
-uname -r
-ip -V
 sudo ip netns list
 ```
 
-## Run the sequence
-
-```bash
-set -e
-for lab in namespaces veth bridges routing; do
-    sudo bash "01-linux-networking/$lab/lab.sh"
-done
-sudo ip netns list
-```
-
-Expect four PASS lines and the same namespace names as before. The routing exercise deliberately drops one round of pings. For a command trace, add -x after bash.
-
-## Work through individual commands
-
-Each walkthrough also runs interactively. From the repository root start a fresh shell for **one lab at a time**.
-
-```bash
-sudo bash
-source 01-linux-networking/common.sh
-```
-
-Paste the numbered blocks in order. The helper assigns unique names to A, B, C and the hub using the shell PID. It creates namespaces with `new_ns`, assigns addresses and raises links with `address`, and sends two numeric pings with `probe`. The shell exits on errors. Run `exit` when finished.
+Open [Lab 1 · Namespaces](namespaces/). Use a fresh lab shell for each manual exercise. The prompt usually changes from `$` to `#` after `sudo bash`. Never type the prompt characters. Run only the lab commands in this elevated shell and type `exit` when finished.
 
 ## Cleanup and troubleshooting
 

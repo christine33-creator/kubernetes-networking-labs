@@ -6,13 +6,24 @@ Predict whether A will need a gateway to reach B.
 A  va 192.0.2.1/24 ═══ veth pair ═══ vb 192.0.2.2/24  B
 ```
 
-Follow the [VM setup](../README.md). From the repository root run the whole lab with
+## One exercise, two ways to run it
+
+Complete the [setup](../README.md) first. Start in `~/kubernetes-networking-labs/01-linux-networking`. Keep the [command guide](../COMMANDS.md) open.
+
+**Manual (recommended for learning).** Run these lines separately. Wait for the new root prompt before typing the second line.
 
 ```bash
-sudo bash 01-linux-networking/veth/lab.sh
+sudo bash
+source ./common.sh
 ```
 
-For the walkthrough, start the [interactive shell](../README.md#work-through-individual-commands) first. Predict each result before running the block.
+If either command fails, stop here. The helper defines names and shortcuts. It creates no network devices yet. Stay in this shell for steps 1–3. Stop if a step fails and type `exit` to clean up the lab shell.
+
+**Automatic (optional replay).** From your regular prompt in the same directory, this runs steps 1–3 and cleans up immediately. Skip this command if you are following along manually.
+
+```bash
+sudo bash veth/lab.sh
+```
 
 ## 1. Create both ends inside A and move the peer to B
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-source "$(dirname "$0")/../common.sh"
+source "$(dirname "$0")/../common.sh" || exit 1
 command -v bridge >/dev/null
 
 # 1. Build a switch in its own namespace.

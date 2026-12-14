@@ -8,15 +8,28 @@ VM network stack
   └─ B   lo  127.0.0.1
 ```
 
-Follow the [VM setup](../README.md). From the repository root run the whole lab with
+## One exercise, two ways to run it
+
+Complete the [setup](../README.md) first. Start in `~/kubernetes-networking-labs/01-linux-networking`. Keep the [command guide](../COMMANDS.md) open.
+
+**Manual (recommended for learning).** Run these lines separately. Wait for the new root prompt before typing the second line.
 
 ```bash
-sudo bash 01-linux-networking/namespaces/lab.sh
+sudo bash
+source ./common.sh
 ```
 
-For the walkthrough, start the [interactive shell](../README.md#work-through-individual-commands) first. Predict each result before running the block.
+If either command fails, stop here. The helper defines names and shortcuts. It creates no network devices yet. Stay in this shell for steps 1–3. Stop if a step fails and type `exit` to clean up the lab shell.
+
+**Automatic (optional replay).** From your regular prompt in the same directory, this runs steps 1–3 and cleans up immediately. Skip this command if you are following along manually.
+
+```bash
+sudo bash namespaces/lab.sh
+```
 
 ## 1. Compare the VM with a fresh network stack
+
+A network namespace gives processes a separate view of network devices, addresses and routes. First list the devices in your current environment. Then create A and list its devices. In `ip -n "$a" -br link`, **-n** selects A, **-br** means brief and **link** means interfaces. The last line checks that A has exactly one interface. A successful check prints nothing.
 
 ```bash
 ip -br link
@@ -29,6 +42,8 @@ A starts with only lo, usually DOWN. The VM can have several other interfaces.
 
 ## 2. Enable loopback and add a local address
 
+The loopback interface (`lo`) carries traffic back to the same network stack. Bring it up, assign one IPv4 address (`/32`), list addresses and ping that address twice. Predict whether these packets need a physical cable.
+
 ```bash
 ip -n "$a" link set lo up
 ip -n "$a" addr add 192.0.2.7/32 dev lo
@@ -39,6 +54,8 @@ probe "$a" 192.0.2.7
 Look for 192.0.2.7/32 and two replies. The destination is local, so no Ethernet frame leaves A.
 
 ## 3. Check a second namespace for the same address
+
+Create B and bring up its loopback interface. Compare the two address lists. The last lines save B’s IPv4 output in `other` and check that it excludes A’s address. In manual mode the final echo is only a label. Verify the address lists yourself.
 
 ```bash
 new_ns "$b"

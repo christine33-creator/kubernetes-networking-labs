@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-source "$(dirname "$0")/../common.sh"
+source "$(dirname "$0")/../common.sh" || exit 1
 
 # 1. Create both ends inside A and move the peer to B.
 new_ns "$a"

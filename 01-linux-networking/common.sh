@@ -1,10 +1,17 @@
-# Sourced by the four lab scripts.
-set -euo pipefail
-(( EUID == 0 )) || { echo "Run with sudo on a Linux VM" >&2; exit 1; }
+# Check prerequisites before changing shell options or installing traps.
+if (( EUID != 0 )); then
+    echo "For manual mode, start sudo bash first, then source common.sh from 01-linux-networking." >&2
+    return 1 2>/dev/null || exit 1
+fi
 for tool in ip ping grep; do
-    command -v "$tool" >/dev/null || { echo "Missing $tool" >&2; exit 1; }
+    if ! command -v "$tool" >/dev/null; then
+        echo "Missing $tool. See the module setup." >&2
+        return 1 2>/dev/null || exit 1
+    fi
 done
-
+if [[ $- != *i* ]]; then
+    set -euo pipefail
+fi
 created=()
 cleanup() {
     local ns

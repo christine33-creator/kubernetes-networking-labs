@@ -4,11 +4,7 @@ Follow a packet from a Linux network namespace to a Kubernetes Service. Each exe
 
 ## Start here
 
-Read the [Linux lab setup](01-linux-networking/) and run the first exercise from the repository root.
-
-```bash
-sudo bash 01-linux-networking/namespaces/lab.sh
-```
+Start with the [Linux setup](01-linux-networking/) and [command guide](01-linux-networking/COMMANDS.md). Then open [Lab 1](01-linux-networking/namespaces/). Follow the README manually or use lab.sh for an automated replay of the same exercise.
 
 ## Learning path
 

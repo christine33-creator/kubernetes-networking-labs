@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-source "$(dirname "$0")/../common.sh"
+source "$(dirname "$0")/../common.sh" || exit 1
 
 # 1. Compare the VM with a fresh network stack.
 ip -br link
